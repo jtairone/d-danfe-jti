@@ -266,12 +266,19 @@ function dadosReforma(xml) {
     ibs_monofasico_retencao: valorTributo(totaisIbsCbs, 'vIBSMonoReten'),
     cbs_monofasica_retencao: valorTributo(totaisIbsCbs, 'vCBSMonoReten')
   }
+  const temMonofasicos = [
+    totais.ibs_monofasico,
+    totais.cbs_monofasica,
+    totais.ibs_monofasico_retencao,
+    totais.cbs_monofasica_retencao
+  ].some((valor) => valor !== '')
 
   const detalhes = infNFe.tagGroup('det').map(dadosTributariosItem)
   return {
     regime_tributario: regimeTributario,
     totais_reforma: Object.assign(totais, {
-      ativo: Object.keys(totais).some((campo) => totais[campo] !== '')
+      ativo: Object.keys(totais).some((campo) => totais[campo] !== ''),
+      tem_monofasicos: temMonofasicos
     }),
     itens_reforma: detalhes
   }

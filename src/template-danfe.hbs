@@ -124,7 +124,6 @@
   .content.is-medium {
     font-size: 1.25rem;
   }
-
   .content.is-large {
     font-size: 1.5rem;
   }
@@ -222,11 +221,15 @@
   }
 
   .quadro div.columns:first-child div.column {
-    margin-top: 5px;
+    margin-top: 2px;
+  }
+
+  .quadro .columns:not(:last-child) {
+    margin-bottom: 0;
   }
 
   .grupo .quadro .linha {
-    height: 33px;
+    height: 29px;
   }
 
   .local-entrega .quadro .linha {
@@ -277,7 +280,7 @@
   }
 
   .grupo {
-    margin-top: 5px;
+    margin-top: 2px;
   }
 
   .tcampo {
@@ -323,7 +326,25 @@
   }
 
   .itens {
-    font-size: 10px;
+    font-size: 7.5px;
+    line-height: 1.08;
+  }
+
+  .itens td,
+  .itens th {
+    padding: 1px 2px;
+    vertical-align: top;
+  }
+
+  .itens .tributos,
+  .item-classificacao {
+    font-size: 6.5px;
+    line-height: 1.05;
+  }
+
+  .itens tr {
+    page-break-inside: avoid;
+    break-inside: avoid;
   }
 
 
@@ -349,7 +370,12 @@
   }
 
   .complemento {
-    height: 114px !important;
+    min-height: 64px;
+    height: auto !important;
+  }
+
+  .complemento > .column {
+    min-height: 64px;
   }
 
   .complemento {
@@ -973,6 +999,7 @@
                     </div>
                     {{/if}}
                   </div>
+                  {{#if totais_reforma.tem_monofasicos}}
                   <div class="columns linha">
                     {{#if totais_reforma.ibs_monofasico}}
                     <div class="column all-rounded-corners padding-top">
@@ -999,6 +1026,7 @@
                     </div>
                     {{/if}}
                   </div>
+                  {{/if}}
                 </div>
               </div>
             </div>
@@ -1130,7 +1158,7 @@
                         <tr>
                           <td class="{{#if @last}}bottom-left-round{{/if}}">
                             <div>{{this.codigo}} - {{this.descricao}}</div>
-                            <div>{{#if this.ncm}}NCM {{this.ncm}}{{/if}}{{#if this.classificacao_tributaria}} / cClassTrib {{this.classificacao_tributaria}}{{/if}}</div>
+                            <div class="item-classificacao">{{#if this.ncm}}NCM {{this.ncm}}{{/if}}{{#if this.classificacao_tributaria}} / cClassTrib {{this.classificacao_tributaria}}{{/if}}</div>
                           </td>
                           <td>{{this.cst}}<br>{{this.cfop}}</td>
                           <td>{{this.quantidade}}<br>{{this.unidade}}</td>

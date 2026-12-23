@@ -124,6 +124,12 @@ module.exports.reformaTributariaFromXMLTest = (test) => {
       test.ok(html.includes('IS 0,50%'))
       test.ok(html.includes('IBS/CBS 100,00'))
       test.ok(html.includes('IS 0,50'))
+
+      const xmlSemMonofasia = xmlReforma.replace(/<gMono>.*?<\/gMono>/, '')
+      const danfeSemMonofasia = await fromXML(xmlSemMonofasia)
+      const htmlSemMonofasia = await danfeSemMonofasia.toHtml()
+      const secaoTotais = htmlSemMonofasia.split('TOTAL DO IBS / CBS / IS')[1].split('TRANSPORTADOR/VOLUMES TRANSPORTADOS')[0]
+      test.equal((secaoTotais.match(/class="columns linha/g) || []).length, 1)
       test.done()
     })
     .catch((error) => test.done(error))
