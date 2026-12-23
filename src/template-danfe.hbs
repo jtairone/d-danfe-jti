@@ -224,20 +224,20 @@
     margin-top: 2px;
   }
 
-  .quadro .columns:not(:last-child) {
-    margin-bottom: 0;
-  }
-
   .grupo .quadro .linha {
-    height: 29px;
+    min-height: 29px;
+    height: auto;
   }
 
   .local-entrega .quadro .linha {
-    height: 22px;
+    min-height: 22px;
+    height: auto;
   }
 
   .local-entrega .quadro .linha .column {
     padding-top: 0;
+    box-sizing: border-box;
+    min-width: 0;
   }
 
   .local-entrega .tcampo {
