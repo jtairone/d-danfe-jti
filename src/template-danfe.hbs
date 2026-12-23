@@ -229,6 +229,53 @@
     height: 33px;
   }
 
+  .local-entrega .quadro .linha {
+    height: 22px;
+  }
+
+  .local-entrega .quadro .linha .column {
+    padding-top: 0;
+  }
+
+  .local-entrega .tcampo {
+    font-size: 7px;
+    padding-bottom: 0;
+  }
+
+  .local-entrega .conteudo_campo {
+    padding: 1px;
+  }
+
+  .local-entrega .entrega-nome {
+    flex: 0 0 60%;
+  }
+
+  .local-entrega .entrega-documento,
+  .local-entrega .entrega-ie {
+    flex: 0 0 20%;
+  }
+
+  .local-entrega .entrega-endereco {
+    flex: 0 0 50%;
+  }
+
+  .local-entrega .entrega-bairro,
+  .local-entrega .entrega-cep {
+    flex: 0 0 25%;
+  }
+
+  .local-entrega .entrega-municipio {
+    flex: 0 0 60%;
+  }
+
+  .local-entrega .entrega-uf {
+    flex: 0 0 8%;
+  }
+
+  .local-entrega .entrega-telefone {
+    flex: 0 0 32%;
+  }
+
   .grupo {
     margin-top: 5px;
   }
@@ -626,6 +673,17 @@
                         <span class="conteudo_campo bold">{{emitente.inscricao_nacional}}</span>
                       </div>
                     </div>
+                    {{#if regime_tributario}}
+                    <div class="columns linha">
+                      <div class="column all-rounded-corners padding-top">
+                        <div class="tcampo reset-font">CÓDIGO DO REGIME TRIBUTÁRIO</div>
+                        <span class="conteudo_campo bold">{{regime_tributario}}</span>
+                      </div>
+                      <div class="column all-rounded-corners padding-top">
+                        <div class="tcampo reset-font">TIPO DE REGIME DE APURAÇÃO DO IBS E DA CBS</div>
+                      </div>
+                    </div>
+                    {{/if}}
                   </div>
                 </div>
               </div>
@@ -704,6 +762,59 @@
               </div>
             </div>
 
+            {{#if entrega}}
+            <div class="columns grupo local-entrega">
+              <div class="column">
+                <div class="quadro all-rounded-corners">
+                  <div class="columns padding-top">
+                    <div class="column bold">INFORMAÇÕES DO LOCAL DE ENTREGA</div>
+                  </div>
+                  <div class="columns linha all-rounded-corners">
+                    <div class="column entrega-nome all-rounded-corners">
+                      <div class="tcampo reset-font">NOME/RAZÃO SOCIAL</div>
+                      <span class="conteudo_campo bold">{{entrega.nome}}</span>
+                    </div>
+                    <div class="column entrega-documento all-rounded-corners center">
+                      <div class="tcampo reset-font">CNPJ/CPF</div>
+                      <span class="conteudo_campo bold">{{entrega.inscricao_nacional}}</span>
+                    </div>
+                    <div class="column entrega-ie all-rounded-corners center">
+                      <div class="tcampo reset-font">INSCRIÇÃO ESTADUAL</div>
+                      <span class="conteudo_campo bold">{{entrega.ie}}</span>
+                    </div>
+                  </div>
+                  <div class="columns linha">
+                    <div class="column entrega-endereco all-rounded-corners">
+                      <div class="tcampo reset-font">ENDEREÇO</div>
+                      <span class="conteudo_campo bold">{{entrega.endereco}}, {{entrega.numero}} {{entrega.complemento}}</span>
+                    </div>
+                    <div class="column entrega-bairro all-rounded-corners">
+                      <div class="tcampo reset-font">BAIRRO/DISTRITO</div>
+                      <span class="conteudo_campo bold">{{entrega.bairro}}</span>
+                    </div>
+                    <div class="column entrega-cep all-rounded-corners center">
+                      <div class="tcampo reset-font">CEP</div>
+                      <span class="conteudo_campo bold">{{entrega.cep}}</span>
+                    </div>
+                  </div>
+                  <div class="columns linha">
+                    <div class="column entrega-municipio all-rounded-corners">
+                      <div class="tcampo reset-font">MUNICÍPIO</div>
+                      <span class="conteudo_campo bold">{{entrega.municipio}}</span>
+                    </div>
+                    <div class="column entrega-uf all-rounded-corners center">
+                      <div class="tcampo reset-font">UF</div>
+                      <span class="conteudo_campo bold">{{entrega.uf}}</span>
+                    </div>
+                    <div class="column entrega-telefone all-rounded-corners center">
+                      <div class="tcampo reset-font">FONE/FAX</div>
+                      <span class="conteudo_campo bold">{{entrega.telefone}}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {{/if}}
 
             <!-- Faturas  -->
             {{#if duplicatas}}
@@ -829,6 +940,70 @@
               </div>
             </div>
 
+            {{#if totais_reforma.ativo}}
+            <div class="columns grupo">
+              <div class="column">
+                <div class="quadro imposto all-rounded-corners">
+                  <div class="columns">
+                    <div class="column bold">TOTAL DO IBS / CBS / IS</div>
+                  </div>
+                  <div class="columns linha all-rounded-corners">
+                    {{#if totais_reforma.cbs}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DA CBS</div>
+                      <div class="bold">{{totais_reforma.cbs}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.ibs_uf}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DO IBS UF</div>
+                      <div class="bold">{{totais_reforma.ibs_uf}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.ibs_municipio}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DO IBS MUNICÍPIO</div>
+                      <div class="bold">{{totais_reforma.ibs_municipio}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.imposto_seletivo}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DO IMPOSTO SELETIVO</div>
+                      <div class="bold">{{totais_reforma.imposto_seletivo}}</div>
+                    </div>
+                    {{/if}}
+                  </div>
+                  <div class="columns linha">
+                    {{#if totais_reforma.ibs_monofasico}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DO IBS MONOFÁSICO</div>
+                      <div class="bold">{{totais_reforma.ibs_monofasico}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.cbs_monofasica}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DA CBS MONOFÁSICA</div>
+                      <div class="bold">{{totais_reforma.cbs_monofasica}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.ibs_monofasico_retencao}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DO IBS MONOFÁSICO POR RETENÇÃO</div>
+                      <div class="bold">{{totais_reforma.ibs_monofasico_retencao}}</div>
+                    </div>
+                    {{/if}}
+                    {{#if totais_reforma.cbs_monofasica_retencao}}
+                    <div class="column all-rounded-corners padding-top">
+                      <div class="tcampo reset-font">VALOR DA CBS MONOFÁSICA POR RETENÇÃO</div>
+                      <div class="bold">{{totais_reforma.cbs_monofasica_retencao}}</div>
+                    </div>
+                    {{/if}}
+                  </div>
+                </div>
+              </div>
+            </div>
+            {{/if}}
+
             <!-- Transportadora -->
             <div class="columns grupo">
               <div class="column">
@@ -928,47 +1103,62 @@
                   </div>
                   <div class="columns all-rounded-corners" id="reset-border-table">
                     <table class="table itens">
+                      <colgroup>
+                        <col style="width: 24%">
+                        <col style="width: 7%">
+                        <col style="width: 7%">
+                        <col style="width: 8%">
+                        <col style="width: 8%">
+                        <col style="width: 17%">
+                        <col style="width: 14%">
+                        <col style="width: 15%">
+                      </colgroup>
                       <thead>
                         <tr>
-                          <th class="top-left-round">CÓDIGO</th>
-                          <th>DESCRIÇÃO</th>
-                          <th>NCM/SH</th>
-                          <th>CST</th>
-                          <th>CFOP</th>
-                          <th>UN.</th>
-                          <th>QUANT.</th>
-                          <th>V.UNIT.</th>
-                         {{!--  <th>V.DESC.</th> --}}
-                          <th>V.TOTAL</th>
-                          <th>BC.ST</th>
-                          <th>V.ST</th>
-                          <th>BC.ICMS</th>
-                          <th>V.ICMS</th>
-                          <th>V.IPI</th>
-                          <th>%ICMS</th>
-                          <th class="top-right-round">%IPI</th>
+                          <th class="top-left-round">DESCRIÇÃO DO PRODUTO / SERVIÇO</th>
+                          <th>CST / CFOP</th>
+                          <th>QTD / UN</th>
+                          <th>VLR UNIT</th>
+                          <th>VLR TOTAL</th>
+                          <th>BASES DE CÁLCULO</th>
+                          <th>ALÍQUOTAS</th>
+                          <th class="top-right-round">VALOR DOS TRIBUTOS</th>
                         </tr>
                       </thead>
                       <tbody>
                         {{#each itens}}
                         <tr>
-                          <td class="{{#if @last}}bottom-left-round{{/if}}">{{this.codigo}}</td>
-                          <td>{{this.descricao}}</td>
-                          <td>{{this.ncm}}</td>
-                          <td>{{this.cst}}</td>
-                          <td>{{this.cfop}}</td>
-                          <td>{{this.unidade}}</td>
-                          <td class="direita">{{this.quantidade}}</td>
+                          <td class="{{#if @last}}bottom-left-round{{/if}}">
+                            <div>{{this.codigo}} - {{this.descricao}}</div>
+                            <div>{{#if this.ncm}}NCM {{this.ncm}}{{/if}}{{#if this.classificacao_tributaria}} / cClassTrib {{this.classificacao_tributaria}}{{/if}}</div>
+                          </td>
+                          <td>{{this.cst}}<br>{{this.cfop}}</td>
+                          <td>{{this.quantidade}}<br>{{this.unidade}}</td>
                           <td class="direita">{{this.valor}}</td>
-                          {{!-- <td class="direita">{{this.desconto}}</td> --}}
                           <td class="direita">{{this.total}}</td>
-                          <td class="direita">{{this.base_calculo_icms_st}}</td>
-                          <td class="direita">{{this.valor_icms_st}}</td>
-                          <td class="direita">{{this.base_calculo}}</td>
-                          <td class="direita">{{this.icms}}</td>
-                          <td class="direita">{{this.ipi}}</td>
-                          <td class="direita">{{this.porcentagem_icms}}</td>
-                          <td class="direita {{#if @last}}bottom-right-round{{/if}}">{{this.porcentagem_ipi}}</td>
+                          <td class="tributos">
+                            {{#if this.base_calculo}}<div>ICMS {{this.base_calculo}}</div>{{/if}}
+                            {{#if this.base_calculo_icms_st}}<div>ICMS ST {{this.base_calculo_icms_st}}</div>{{/if}}
+                            {{#if this.base_calculo_ibs_cbs}}<div>IBS/CBS {{this.base_calculo_ibs_cbs}}</div>{{/if}}
+                            {{#if this.base_calculo_is}}<div>IS {{this.base_calculo_is}}</div>{{/if}}
+                            {{#if this.base_calculo_ipi}}<div>IPI {{this.base_calculo_ipi}}</div>{{/if}}
+                          </td>
+                          <td class="tributos">
+                            {{#if this.porcentagem_icms}}<div>ICMS {{this.porcentagem_icms}}%</div>{{/if}}
+                            {{#if this.aliquota_cbs}}<div>CBS {{this.aliquota_cbs}}%</div>{{/if}}
+                            {{#if this.aliquota_ibs_uf}}<div>IBS UF {{this.aliquota_ibs_uf}}%</div>{{/if}}
+                            {{#if this.porcentagem_ipi}}<div>IPI {{this.porcentagem_ipi}}%</div>{{/if}}
+                            {{#if this.aliquota_ibs_municipio}}<div>IBS MUN {{this.aliquota_ibs_municipio}}%</div>{{/if}}
+                            {{#if this.aliquota_is}}<div>IS {{this.aliquota_is}}%</div>{{/if}}
+                          </td>
+                          <td class="tributos {{#if @last}}bottom-right-round{{/if}}">
+                            {{#if this.icms}}<div>ICMS {{this.icms}}</div>{{/if}}
+                            {{#if this.valor_cbs}}<div>CBS {{this.valor_cbs}}</div>{{/if}}
+                            {{#if this.valor_ibs_uf}}<div>IBS UF {{this.valor_ibs_uf}}</div>{{/if}}
+                            {{#if this.ipi}}<div>IPI {{this.ipi}}</div>{{/if}}
+                            {{#if this.valor_ibs_municipio}}<div>IBS MUN {{this.valor_ibs_municipio}}</div>{{/if}}
+                            {{#if this.valor_is}}<div>IS {{this.valor_is}}</div>{{/if}}
+                          </td>
                         </tr>
                         {{/each}}
 

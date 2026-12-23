@@ -1,5 +1,6 @@
 const handlebars = require('handlebars')
 const NFe = require('d-nfe')
+const xmlModel = require('djf-xml')
 const TEMPLATE_DANFE = __dirname + '/template-danfe.hbs'
 const fs = require('fs')
 const path = require('path')
@@ -174,6 +175,108 @@ function endereco(endereco) {
   return {}
 }
 
+function dadosEntrega(xml) {
+  const entregaXml = xmlModel(xml).tagValue('entrega')
+  if (!entregaXml) {
+    return null
+  }
+
+  const entrega = NFe(entregaXml)
+  return Object.assign(dadosEntidade(entrega), endereco(entrega))
+}
+
+function valorXml(modelo, tag) {
+  if (!modelo) return ''
+  const valor = modelo.tagValue(tag)
+  return valor && typeof valor !== 'object' ? valor : ''
+}
+
+function valorTributo(modelo, tag) {
+  const valor = valorXml(modelo, tag)
+  return valor === '' ? '' : formataMoeda(valor, 2)
+}
+
+function aliquotaTributo(grupo, aliquotaPadrao) {
+  if (!grupo) return ''
+
+  const reducao = grupo.tagValue('gRed')
+  const compraGovernamental = grupo.tagValue('gCompraGov')
+  const aliquotaEfetiva = valorXml(grupo, 'pAliqEfet') ||
+    valorXml(reducao, 'pAliqEfet') ||
+    valorXml(compraGovernamental, 'pAliqEfet')
+  const aliquota = reducao || compraGovernamental
+    ? aliquotaEfetiva
+    : valorXml(grupo, aliquotaPadrao)
+
+  return aliquota === '' ? '' : formataMoeda(aliquota, 2)
+}
+
+function dadosTributariosItem(xmlItem) {
+  const item = xmlModel(xmlItem)
+  const imposto = item.tagValue('imposto')
+  const ibsCbs = imposto && imposto.tagValue('IBSCBS')
+  const grupoIbsCbs = ibsCbs && ibsCbs.tagValue('gIBSCBS')
+  const ibsUf = grupoIbsCbs && grupoIbsCbs.tagValue('gIBSUF')
+  const ibsMunicipio = grupoIbsCbs && grupoIbsCbs.tagValue('gIBSMun')
+  const cbs = grupoIbsCbs && grupoIbsCbs.tagValue('gCBS')
+  const impostoSeletivo = imposto && imposto.tagValue('IS')
+  const ipi = imposto && imposto.tagValue('IPI')
+
+  return {
+    classificacao_tributaria: valorXml(ibsCbs, 'cClassTrib'),
+    base_calculo_ibs_cbs: valorTributo(grupoIbsCbs, 'vBC'),
+    aliquota_ibs_uf: aliquotaTributo(ibsUf, 'pIBSUF'),
+    valor_ibs_uf: valorTributo(ibsUf, 'vIBSUF'),
+    aliquota_ibs_municipio: aliquotaTributo(ibsMunicipio, 'pIBSMun'),
+    valor_ibs_municipio: valorTributo(ibsMunicipio, 'vIBSMun'),
+    aliquota_cbs: aliquotaTributo(cbs, 'pCBS'),
+    valor_cbs: valorTributo(cbs, 'vCBS'),
+    base_calculo_is: valorTributo(impostoSeletivo, 'vBCIS'),
+    aliquota_is: valorTributo(impostoSeletivo, 'pIS'),
+    valor_is: valorTributo(impostoSeletivo, 'vIS'),
+    base_calculo_ipi: valorTributo(ipi, 'vBC')
+  }
+}
+
+function dadosReforma(xml) {
+  const infNFe = xmlModel(xml).tagValue('infNFe')
+  if (!infNFe) return {}
+
+  const emitente = infNFe.tagValue('emit')
+  const codigoRegime = valorXml(emitente, 'CRT')
+  const regimes = {
+    '1': 'SIMPLES NACIONAL',
+    '2': 'SIMPLES NACIONAL - EXCESSO DE SUBLIMITE',
+    '3': 'REGIME NORMAL',
+    '4': 'SIMPLES NACIONAL - MEI'
+  }
+  const regimeTributario = codigoRegime
+    ? `${codigoRegime}${regimes[codigoRegime] ? ' - ' + regimes[codigoRegime] : ''}`
+    : ''
+
+  const total = infNFe.tagValue('total')
+  const totaisIbsCbs = total && total.tagValue('IBSCBSTot')
+  const totais = {
+    cbs: valorTributo(totaisIbsCbs, 'vCBS'),
+    ibs_uf: valorTributo(totaisIbsCbs, 'vIBSUF'),
+    ibs_municipio: valorTributo(totaisIbsCbs, 'vIBSMun'),
+    imposto_seletivo: valorTributo(total, 'vIS'),
+    ibs_monofasico: valorTributo(totaisIbsCbs, 'vIBSMono'),
+    cbs_monofasica: valorTributo(totaisIbsCbs, 'vCBSMono'),
+    ibs_monofasico_retencao: valorTributo(totaisIbsCbs, 'vIBSMonoReten'),
+    cbs_monofasica_retencao: valorTributo(totaisIbsCbs, 'vCBSMonoReten')
+  }
+
+  const detalhes = infNFe.tagGroup('det').map(dadosTributariosItem)
+  return {
+    regime_tributario: regimeTributario,
+    totais_reforma: Object.assign(totais, {
+      ativo: Object.keys(totais).some((campo) => totais[campo] !== '')
+    }),
+    itens_reforma: detalhes
+  }
+}
+
 /**
  * Retorna a <cahve> da NFE formata.
  * Formatação: grupos de 4 números separados por espaço.
@@ -201,7 +304,7 @@ function formataChave(chave) {
  * @param      {<object>}  nfe     djf-nfe
  * @return     {array}
  */
-function itens(nfe) {
+function itens(nfe, itensReforma) {
   var itens = []
   var nrItens = nfe.nrItens()
   for (var i = 1; i <= nrItens; i++) {
@@ -221,8 +324,10 @@ function itens(nfe) {
       icms: formataMoeda(row.valorIcms()),
       ipi: formataMoeda(row.valorIPI()),
       porcentagem_icms: formataMoeda(row.porcetagemIcms(), 2),
-      porcentagem_ipi: formataMoeda(row.porcentagemIPI(), 2)
+      porcentagem_ipi: formataMoeda(row.porcentagemIPI(), 2),
+      base_calculo_icms_st: formataMoeda(row.baseCalculoIcmsST(), 2)
     }
+    Object.assign(item, itensReforma && itensReforma[i - 1])
     itens.push(item)
   }
 
@@ -311,7 +416,7 @@ function imageToBase64(filePath) {
  * @param      {object}  nfe     djf-nfe
  * @return     {object}
  */
-async function getTemplateData(nfe, logo) {
+async function getTemplateData(nfe, logo, entrega, reforma) {
   if (!nfe) {
     return null
   }
@@ -359,6 +464,9 @@ else if (logo && typeof logo === 'string') {
     protocolo: nfe.protocolo(),
     data_protocolo: formataData(nfe.dataHoraRecebimento()) + ' ' + formataHora(nfe.dataHoraRecebimento()),
     destinatario: Object.assign(dadosEntidade(nfe.destinatario()), endereco(nfe.destinatario())),
+    entrega,
+    regime_tributario: reforma && reforma.regime_tributario,
+    totais_reforma: reforma && reforma.totais_reforma,
     emitente: Object.assign(dadosEntidade(nfe.emitente()), endereco(nfe.emitente())),
     data_emissao: formataData(nfe.dataEmissao()),
     data_saida: formataData(nfe.dataEntradaSaida()),
@@ -380,7 +488,7 @@ else if (logo && typeof logo === 'string') {
     observacao: observacoes(nfe),
     modalidade_frete: nfe.modalidadeFrete(),
     modalidade_frete_texto: nfe.modalidadeFreteTexto(),
-    itens: itens(nfe),
+    itens: itens(nfe, reforma && reforma.itens_reforma),
     duplicatas: duplicatas(nfe),
     valor_ii: formataMoeda(nfe.valorII(), 2),
     valor_pis: formataMoeda(nfe.valorPIS(), 2),
@@ -423,9 +531,9 @@ else if (logo && typeof logo === 'string') {
  * @param      {<type>}  nfe     djf-nfe
  * @return     {Object}  { description_of_the_return_value }
  */
-async function model(nfe, logo) {
+async function model(nfe, logo, entrega, reforma) {
   return {
-    toHtml: async () => renderHtml(await getTemplateData(nfe, logo))
+    toHtml: async () => renderHtml(await getTemplateData(nfe, logo, entrega, reforma))
   }
 }
 
@@ -452,7 +560,7 @@ module.exports.fromXML = async function (xml, logo) {
   if (!xml || typeof xml !== 'string') {
     return await model(null)
   }
-  return await model(NFe(xml), logo)
+  return await model(NFe(xml), logo, dadosEntrega(xml), dadosReforma(xml))
 }
 
 /**

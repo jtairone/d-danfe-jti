@@ -67,6 +67,16 @@ raiz/
 
 ## Especificações
 
+### Alterações das Notas Técnicas
+
+O template inclui as seguintes alterações de leiaute:
+
+* **NT 2018.005:** exibição do local de entrega quando o grupo `<entrega>` estiver presente no XML.
+* **NT 2026.010:** exibição do CRT do emitente; quadro de totais IBS/CBS/IS; e, nos itens, cClassTrib, bases de cálculo, alíquotas e valores de IBS UF, IBS Município, CBS e IS. Quando houver grupo de redução de alíquota, é exibida a alíquota efetiva (`pAliqEfet`).
+* Os valores novos são exibidos somente quando informados no XML. O campo “Tipo de Regime de Apuração do IBS e da CBS” permanece reservado e em branco, conforme a NT, pois sua origem ainda será definida.
+
+Esses dados são lidos do XML original e estão disponíveis por `fromXML` e `fromFile`. O método `fromNFe` recebe um objeto sem acesso ao XML original e, por isso, não fornece os campos específicos das notas técnicas. O pacote formata e apresenta os valores do XML; não calcula nem valida os tributos.
+
 ### Funções
 
 * Gerar representação do DANFE em HTML a partir de um arquivo XML.
@@ -77,7 +87,6 @@ raiz/
 
 * **Conversão para outros formatos (ex.: PDF ou imagens)**: Utilize ferramentas externas, como  [Puppeteer](https://github.com/puppeteer/puppeteer/tree/main).
 * **Validação dos campos da NFE:** Não há validação dos valores nos campos.
-* **TODO:** Não possui geração do código de barras.
 * **TODO:** Não possui quebra do número de folhas de acordo com a quantidade de itens.
 * **TODO:** Não possui a representação em formato paisagem.
 

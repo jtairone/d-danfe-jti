@@ -48,36 +48,83 @@ yquldzb9/sFCJL6iifqVYyOdvY8vBpj69m/cZgyKGjzZnulDLbU8ZCpKzdja6sRoBbocUsPNVwVL
 tww=</X509Certificate></X509Data></KeyInfo></Signature></NFe><protNFe versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe"><infProt><tpAmb>2</tpAmb><verAplic>SP_NFE_PL009_V4</verAplic><chNFe>35180865019499000124550330000010541000010544</chNFe><dhRecbto>2018-08-17T11:32:38-03:00</dhRecbto><nProt>135180013538663</nProt><digVal>A3m+rfvgONKvfy+pIBJ48rBonIs=</digVal><cStat>100</cStat><xMotivo>Autorizado o uso da NF-e</xMotivo></infProt></protNFe></nfeProc>`
 
 module.exports.fromXMLTest = (test) => {
-  let danfe
-  let html
-  const expectedNumero = '<div>Nº 1054</div>'
+  ;(async () => {
+    let danfe
+    let html
+    const expectedNumero = '<div>Nº 1054</div>'
 
-  // fromXML
-  danfe = fromXML(xml, './test/img/logo.png')
-  test.ok(danfe.toHtml())
+    danfe = await fromXML(xml, './test/img/logo.png')
+    html = await danfe.toHtml()
+    test.ok(html)
+    test.ok(!html.includes('TOTAL DO IBS / CBS / IS'))
 
-  // fromNFe
-  danfe = fromNFe(NFe(xml))
-  html = danfe.toHtml()
-  test.ok(html)
-  test.ok(html.indexOf(expectedNumero) !== -1)
+    danfe = await fromNFe(NFe(xml))
+    html = await danfe.toHtml()
+    test.ok(html)
+    test.ok(html.indexOf(expectedNumero) !== -1)
 
-  // fromFile
-  try {
-    mkdirSync('tmp/')
-  }
-  catch (err) {
-    console.error('Error on making directory => ' + err)
-  }
+    try {
+      mkdirSync('tmp/')
+    }
+    catch (err) {
+      console.error('Error on making directory => ' + err)
+    }
 
-  const pathTemp = mkdtempSync('tmp/d') + '/file.xml'
-  writeFileSync(pathTemp, xml)
-  danfe = fromFile(pathTemp, 1036)
-  html = danfe.toHtml()
-  test.ok(html)
-  test.ok(html.indexOf(expectedNumero) !== -1)
+    const pathTemp = mkdtempSync('tmp/d') + '/file.xml'
+    writeFileSync(pathTemp, xml)
+    danfe = await fromFile(pathTemp, 1036)
+    html = await danfe.toHtml()
+    test.ok(html)
+    test.ok(html.indexOf(expectedNumero) !== -1)
 
-  writeFileSync(pathTemp + '.html', html)
+    writeFileSync(pathTemp + '.html', html)
+    test.done()
+  })().catch((error) => test.done(error))
+}
 
-  test.done()
+module.exports.entregaFromXMLTest = (test) => {
+  const xmlComEntrega = xml.replace('</dest>', '</dest><entrega><CNPJ>12345678000199</CNPJ><xNome>Filial de entrega</xNome><xLgr>Rua de Entrega</xLgr><nro>123</nro><xBairro>Centro</xBairro><cMun>3509502</cMun><xMun>Campinas</xMun><UF>SP</UF><CEP>13000000</CEP><fone>19999990000</fone><IE>123456789012</IE></entrega>')
+
+  fromXML(xmlComEntrega)
+    .then(async (danfe) => {
+      const html = await danfe.toHtml()
+      test.ok(html.includes('LOCAL DE ENTREGA'))
+      test.ok(html.includes('Filial de entrega'))
+      test.ok(html.includes('Rua de Entrega'))
+      test.ok(html.includes('123456789012'))
+      test.done()
+    })
+    .catch((error) => test.done(error))
+}
+
+module.exports.reformaTributariaFromXMLTest = (test) => {
+  const xmlReforma = xml
+    .replace('</emit>', '<CRT>3</CRT></emit>')
+    .replace('</imposto>', '<IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib><gIBSCBS><vBC>100.00</vBC><gIBSUF><pIBSUF>0.1000</pIBSUF><gRed><pAliqEfet>0.0800</pAliqEfet></gRed><vIBSUF>0.08</vIBSUF></gIBSUF><gIBSMun><pIBSMun>0.0500</pIBSMun><vIBSMun>0.05</vIBSMun></gIBSMun><gCBS><pCBS>0.9000</pCBS><vCBS>0.90</vCBS></gCBS></gIBSCBS></IBSCBS><IS><vBCIS>100.00</vBCIS><pIS>0.5000</pIS><vIS>0.50</vIS></IS></imposto>')
+    .replace('</total>', '<ISTot><vIS>0.50</vIS></ISTot><IBSCBSTot><vCBS>0.90</vCBS><gIBS><gIBSUF><vIBSUF>0.08</vIBSUF></gIBSUF><gIBSMun><vIBSMun>0.05</vIBSMun></gIBSMun></gIBS><gMono><vIBSMono>0.10</vIBSMono><vCBSMono>0.20</vCBSMono><vIBSMonoReten>0.03</vIBSMonoReten><vCBSMonoReten>0.04</vCBSMonoReten></gMono></IBSCBSTot></total>')
+
+  fromXML(xmlReforma)
+    .then(async (danfe) => {
+      const html = await danfe.toHtml()
+      test.ok(html.includes('3 - REGIME NORMAL'))
+      test.ok(html.includes('TIPO DE REGIME DE APURAÇÃO DO IBS E DA CBS'))
+      test.ok(html.includes('TOTAL DO IBS / CBS / IS'))
+      test.ok(html.includes('VALOR DA CBS'))
+      test.ok(html.includes('VALOR DO IBS UF'))
+      test.ok(html.includes('VALOR DO IBS MUNICÍPIO'))
+      test.ok(html.includes('VALOR DO IMPOSTO SELETIVO'))
+      test.ok(html.includes('VALOR DO IBS MONOFÁSICO'))
+      test.ok(html.includes('VALOR DA CBS MONOFÁSICA'))
+      test.ok(html.includes('VALOR DO IBS MONOFÁSICO POR RETENÇÃO'))
+      test.ok(html.includes('VALOR DA CBS MONOFÁSICA POR RETENÇÃO'))
+      test.ok(html.includes('000001'))
+      test.ok(html.includes('IBS UF 0,08%'))
+      test.ok(html.includes('IBS MUN 0,05%'))
+      test.ok(html.includes('CBS 0,90%'))
+      test.ok(html.includes('IS 0,50%'))
+      test.ok(html.includes('IBS/CBS 100,00'))
+      test.ok(html.includes('IS 0,50'))
+      test.done()
+    })
+    .catch((error) => test.done(error))
 }
